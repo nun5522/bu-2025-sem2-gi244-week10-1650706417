@@ -20,6 +20,12 @@ public class PlayerController : MonoBehaviour
 
     public bool gameOver = false;
 
+    private int jumpCount = 0;
+    public int maxJump = 2;
+
+    private InputAction runAction;
+    public bool isRunning = false;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -35,19 +41,24 @@ public class PlayerController : MonoBehaviour
         jumpAction = InputSystem.actions.FindAction("Jump");
 
         gameOver = false;
+
+        runAction = InputSystem.actions.FindAction("Sprint");
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (jumpAction.triggered && isOnGround && !gameOver)
+        if (jumpAction.triggered && jumpCount < maxJump && !gameOver)
         {
             rb.AddForce(jumpForce * Vector3.up, ForceMode.Impulse);
-            isOnGround = false;
+            jumpCount++;
+
             playerAnim.SetTrigger("Jump_trig");
             dirtParticle.Stop();
             playerAudio.PlayOneShot(jumpSfx);
         }
+
+        isRunning = runAction.IsPressed();
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -55,6 +66,7 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isOnGround = true;
+            jumpCount = 0;
             dirtParticle.Play();
         }
         else if (collision.gameObject.CompareTag("Obstacle"))
